@@ -13,6 +13,9 @@ const currGameboard = new Gameboard();
 const playGame = ( board ) =>
 {
     let round = 1;
+    let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
+    let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
+
 
     const userMakesChoice = () =>
     {
@@ -24,46 +27,79 @@ const playGame = ( board ) =>
             {
                 if ( value === `` )
                 {
-                    board[ index ] = `x`
+                    board[ index ] = symbol;
                 }
             }
         } );
 
+        console.log( board );
+
         return board;
     }
 
-    const checkForWinner = () =>
+    const checkForWin = ( symbol ) =>
     {
+        let win = false;
+
         const checkHorizontally = () =>
         {
-            board.forEach( ( locationIndex ) =>
+            if ( board[ 0 ] === symbol && board[ 1 ] === symbol && board[ 2 ] === symbol ||
+                board[ 3 ] === symbol && board[ 4 ] === symbol && board[ 5 ] === symbol ||
+                board[ 6 ] === symbol && board[ 7 ] === symbol && board[ 8 ] === symbol )
             {
-                if ( typeof locationIndex !== `undefined` ) //array not empty at index (i>9 || i<0)
-                {
-                    for ( const key in locationIndex )
-                    {
-                        if ( locationIndex[ key ] === `x` )
-                        {
-                            console.log( `${ key }: ${ locationIndex[ key ] }` );
-
-                        }
-
-                    }
-                }
-            } );
+                console.log( `horizontal win` );
+                win = true;
+            }
         }
+
+        const checkVertically = () =>
+        {
+            if ( board[ 0 ] === symbol && board[ 3 ] === symbol && board[ 6 ] === symbol ||
+                board[ 1 ] === symbol && board[ 4 ] === symbol && board[ 7 ] === symbol ||
+                board[ 2 ] === symbol && board[ 5 ] === symbol && board[ 8 ] === symbol )
+            {
+                console.log( `vertical win` );
+                win = true;
+            }
+        }
+
+        const checkDiagonally = () =>
+        {
+            if ( board[ 0 ] === symbol && board[ 4 ] === symbol && board[ 8 ] === symbol ||
+                board[ 2 ] === symbol && board[ 4 ] === symbol && board[ 6 ] === symbol )
+            {
+                console.log( `diagonal win` );
+                win = true;
+            }
+        }
+
+        checkVertically();
+        checkHorizontally();
+        checkDiagonally();
+
+        return win;
     }
+
     const rounds = () =>
     {
         while ( round <= 3 ) //change to 9
         {
             userMakesChoice();
+
+            if ( checkForWin( player_1_symbol ) )
+            {
+                console.log( `someone won` )
+                return;
+            }
+
             round++;
         }
     }
 
-    return { userMakesChoice, rounds }
+    return { userMakesChoice, rounds };
 }
 
-// playGame( currGameboard.board ).rounds();
-playGame( currGameboard.board ).userMakesChoice();
+
+
+playGame( currGameboard.board ).rounds();
+// playGame( currGameboard.board ).userMakesChoice();
