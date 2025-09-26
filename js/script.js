@@ -23,10 +23,20 @@ const playGame = ( board ) =>
     let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
     let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
     let { display } = displayGame( board );
+    // const scoreboard = { player_1: 0, player_2: 0 };
+    // const { player_1_symbol:0, player_2_symbol:0} = scoreboard 
+    const scoreboard = ( () =>
+    {
+        const scoreboardObj = {};
+        scoreboardObj[ player_1_symbol ] = 0;
+        scoreboardObj[ player_2_symbol ] = 0;
+
+        return { scoreboardObj }
+    } )()
 
     const userMakesChoice = ( symbol ) =>
     {
-        let userChoiceLocation = prompt( `${symbol} write an index number from 1 - 9` );
+        let userChoiceLocation = prompt( `${ symbol } write an index number from 1 - 9` );
         board.forEach( ( value, index ) =>
         {
             if ( index + 1 === +userChoiceLocation ) //matches existing index
@@ -99,44 +109,68 @@ const playGame = ( board ) =>
         return win;
     }
 
+    const gameScoreboard = ( player ) =>
+    {
+        scoreboard.scoreboardObj[ player ]++;
+        console.log( scoreboard.scoreboardObj );
+    }
+
     const rounds = () =>
     {
-        while ( round <= 5 ) //change to 3
+
+        const playerTurn = ( player ) =>
         {
-            userMakesChoice( player_1_symbol );
+            let winner = false;
+            userMakesChoice( player );
 
-            if ( checkForWin( player_1_symbol ) )
+            if ( checkForWin( player ) )
             {
-                console.log( `player 1 won` );
-                return;
+                gameScoreboard( player );
+                console.log( `player: "${ player }"  won` );
+                winner = true;
             }
-            else if (checkForWin(player_1_symbol) === false && round > 4)
-            {
-                console.log( `stalemate` );
-            }
-
-
-            userMakesChoice( player_2_symbol );
-
-            if ( checkForWin( player_2_symbol ) )
-            {
-                console.log( `player 2 won` );
-                return;
-            }
-            else if (checkForWin(player_1_symbol) === false && round > 4)
+            else if ( checkForWin( player ) === false && round > 7 )
             {
                 console.log( `stalemate` );
             }
+            return winner;
+        }
 
-            round++;
+        while ( round <= 9 ) 
+        {
+            if ( playerTurn( player_1_symbol ) )
+            {
+                break;
+            }
+            else
+            {
+                round++;
+                console.log( `round: ${ round }` );
+            }
+
+            if ( playerTurn( player_2_symbol ) )
+            {
+                break;
+            }
+            else
+            {
+                round++;
+                console.log( `round: ${ round }` );
+            }
+
+
+            // playerTurn( player_2_symbol );
+            // round++;
+            // console.log( `round: ${ round }` );
         }
     }
 
-    return { userMakesChoice, rounds, checkForWin };
+    return { userMakesChoice, rounds, checkForWin, gameScoreboard };
 }
 
 
 playGame( theGameBoard.board ).rounds();
+// playGame( theGameBoard.board ).gameScoreboard();
 // const boardTest = [ `x`, `o`, `x`, `o`, `o`, `x`, `o`, `x`, `o` ];
 // playGame( boardTest ).checkForWin( `x` );
 // playGame( boardTest ).checkForWin( `o` );
