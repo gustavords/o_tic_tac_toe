@@ -109,7 +109,7 @@ const playGame = ( board ) =>
         return win;
     }
 
-    const gameScoreboard = ( player ) =>
+    const addPointToScoreboard = ( player ) =>
     {
         scoreboard.scoreboardObj[ player ]++;
         console.log( scoreboard.scoreboardObj );
@@ -125,7 +125,7 @@ const playGame = ( board ) =>
 
             if ( checkForWin( player ) )
             {
-                gameScoreboard( player );
+                addPointToScoreboard( player );
                 console.log( `player: "${ player }"  won` );
                 winner = true;
             }
@@ -165,12 +165,12 @@ const playGame = ( board ) =>
         }
     }
 
-    return { userMakesChoice, rounds, checkForWin, gameScoreboard };
+    return { userMakesChoice, rounds, checkForWin };
 }
 
 
 playGame( theGameBoard.board ).rounds();
-// playGame( theGameBoard.board ).gameScoreboard();
+// playGame( theGameBoard.board ).addPointToScoreboard();
 // const boardTest = [ `x`, `o`, `x`, `o`, `o`, `x`, `o`, `x`, `o` ];
 // playGame( boardTest ).checkForWin( `x` );
 // playGame( boardTest ).checkForWin( `o` );
