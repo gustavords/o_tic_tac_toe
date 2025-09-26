@@ -19,12 +19,10 @@ const displayGame = ( board ) =>
 
 const playGame = ( board ) =>
 {
-    let round = 1;
+    let turn = 1;
     let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
     let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
     let { display } = displayGame( board );
-    // const scoreboard = { player_1: 0, player_2: 0 };
-    // const { player_1_symbol:0, player_2_symbol:0} = scoreboard 
     const scoreboard = ( () =>
     {
         const scoreboardObj = {};
@@ -115,7 +113,7 @@ const playGame = ( board ) =>
         console.log( scoreboard.scoreboardObj );
     }
 
-    const rounds = () =>
+    const runGameRound = () =>
     {
 
         const playerTurn = ( player ) =>
@@ -129,14 +127,14 @@ const playGame = ( board ) =>
                 console.log( `player: "${ player }"  won` );
                 winner = true;
             }
-            else if ( checkForWin( player ) === false && round > 7 )
+            else if ( checkForWin( player ) === false && turn > 7 )
             {
                 console.log( `stalemate` );
             }
             return winner;
         }
 
-        while ( round <= 9 ) 
+        while ( turn <= 9 ) 
         {
             if ( playerTurn( player_1_symbol ) )
             {
@@ -144,8 +142,8 @@ const playGame = ( board ) =>
             }
             else
             {
-                round++;
-                console.log( `round: ${ round }` );
+                turn++;
+                console.log( `turn: ${ turn }` );
             }
 
             if ( playerTurn( player_2_symbol ) )
@@ -154,22 +152,17 @@ const playGame = ( board ) =>
             }
             else
             {
-                round++;
-                console.log( `round: ${ round }` );
+                turn++;
+                console.log( `turn: ${ turn }` );
             }
-
-
-            // playerTurn( player_2_symbol );
-            // round++;
-            // console.log( `round: ${ round }` );
         }
     }
 
-    return { userMakesChoice, rounds, checkForWin };
+    return { userMakesChoice, runGameRound, checkForWin };
 }
 
 
-playGame( theGameBoard.board ).rounds();
+playGame( theGameBoard.board ).runGameRound();
 // playGame( theGameBoard.board ).addPointToScoreboard();
 // const boardTest = [ `x`, `o`, `x`, `o`, `o`, `x`, `o`, `x`, `o` ];
 // playGame( boardTest ).checkForWin( `x` );
