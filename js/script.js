@@ -1,26 +1,31 @@
 console.log( `we're so back` );
 
-function Gameboard ()
+const theGameBoard = ( function ()
 {
-    this.board =
+    const board =
         [ ``, ``, ``,
             ``, ``, ``,
-            ``, ``, `` ]
-}
+            ``, ``, `` ];
 
-const currGameboard = new Gameboard();
+    return { board };
+} )()
+
+const displayGame = ( board ) => 
+{
+    const display = () => { return `${ board[ 0 ] } | ${ board[ 1 ] } | ${ board[ 2 ] } \n${ board[ 3 ] } | ${ board[ 4 ] } | ${ board[ 5 ] } \n${ board[ 6 ] } | ${ board[ 7 ] } | ${ board[ 8 ] }` };
+    return { display };
+}
 
 const playGame = ( board ) =>
 {
     let round = 1;
     let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
     let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
-
+    let { display } = displayGame( board );
 
     const userMakesChoice = ( symbol ) =>
     {
         let userChoiceLocation = prompt( `write an index number from 1 - 9` );
-
         board.forEach( ( value, index ) =>
         {
             if ( index + 1 === +userChoiceLocation ) //matches existing index
@@ -31,12 +36,7 @@ const playGame = ( board ) =>
                 }
             }
         } );
-
-        console.log(
-            `${ board[ 0 ] } | ${ board[ 1 ] } | ${ board[ 2 ] }
-         ${ board[ 3 ] } | ${ board[ 4 ] } | ${ board[ 5 ] }
-         ${ board[ 6 ] } | ${ board[ 7 ] } | ${ board[ 8 ] }` );
-
+        console.log( display() );
         return board;
     }
 
@@ -85,7 +85,7 @@ const playGame = ( board ) =>
 
     const rounds = () =>
     {
-        while ( round <= 9 ) //change to 9
+        while ( round <= 2 ) //change to 9
         {
             userMakesChoice( player_1_symbol );
 
@@ -107,10 +107,17 @@ const playGame = ( board ) =>
         }
     }
 
+
+
     return { userMakesChoice, rounds };
 }
 
 
 
-playGame( currGameboard.board ).rounds();
+
+
+
+playGame( theGameBoard.board ).rounds();
+
+// displayGame( currGameboard.board );
 // playGame( currGameboard.board ).userMakesChoice();
