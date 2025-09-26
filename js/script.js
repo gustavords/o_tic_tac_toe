@@ -17,7 +17,7 @@ const playGame = ( board ) =>
     let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
 
 
-    const userMakesChoice = () =>
+    const userMakesChoice = ( symbol ) =>
     {
         let userChoiceLocation = prompt( `write an index number from 1 - 9` );
 
@@ -32,7 +32,10 @@ const playGame = ( board ) =>
             }
         } );
 
-        console.log( board );
+        console.log(
+            `${ board[ 0 ] } | ${ board[ 1 ] } | ${ board[ 2 ] }
+         ${ board[ 3 ] } | ${ board[ 4 ] } | ${ board[ 5 ] }
+         ${ board[ 6 ] } | ${ board[ 7 ] } | ${ board[ 8 ] }` );
 
         return board;
     }
@@ -82,13 +85,21 @@ const playGame = ( board ) =>
 
     const rounds = () =>
     {
-        while ( round <= 3 ) //change to 9
+        while ( round <= 9 ) //change to 9
         {
-            userMakesChoice();
+            userMakesChoice( player_1_symbol );
 
             if ( checkForWin( player_1_symbol ) )
             {
-                console.log( `someone won` )
+                console.log( `player 1 won` )
+                return;
+            }
+
+            userMakesChoice( player_2_symbol );
+
+            if ( checkForWin( player_2_symbol ) )
+            {
+                console.log( `player 2 won` )
                 return;
             }
 
