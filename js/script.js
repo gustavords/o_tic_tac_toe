@@ -182,8 +182,6 @@ const playWithGUI = ( board ) =>
     {
         const gameboard = document.querySelector( `#gameboard` );
         const gameboard_sections = document.querySelectorAll( `.section` );
-
-
         return { gameboard, gameboard_sections };
     }
 
@@ -270,22 +268,23 @@ const playWithGUI = ( board ) =>
 
     const playerTurn = ( player ) =>
     {
-        let winner = false;
+        let turnOver = false;
         userMakesChoice( player );
         if ( checkForWin( player ) )
         {
             addPointToScoreboard( player );
             console.log( `player: "${ player }"  won` );
-            winner = true;
+            turnOver = true;
         }
         else if ( checkForWin( player ) === false && turn > 7 )
         {
             console.log( `stalemate` );
+            turnOver = true;
         }
-        return winner;
+        return turnOver;
     }
 
-    const displayUserClick = () =>
+    const gameLoop = () =>
     {
         const cleanGameboard = () =>
         {
@@ -293,12 +292,6 @@ const playWithGUI = ( board ) =>
             {
                 section.textContent = ``;
             } );
-
-            // board.forEach( ( value, index ) =>
-            // {
-            //     board[ index ] = ``;
-            //     value = ``;
-            // } );
 
             for ( const index in board )
             {
@@ -309,10 +302,6 @@ const playWithGUI = ( board ) =>
             {
                 scoreboard.scoreboardObj[ key ] = ``;
             }
-
-
-            // scoreboard.scoreboardObj[ 0 ] = 0;
-            // scoreboard.scoreboardObj[ 1 ] = 0;
 
             console.log( board );
             console.log( scoreboard.scoreboardObj );
@@ -332,6 +321,7 @@ const playWithGUI = ( board ) =>
                 event.target.textContent = `${ player }`;
                 console.log( `playerwon` );
                 gameRoundOver = true;
+                turn = 1;
             }
             else
             {
@@ -342,7 +332,6 @@ const playWithGUI = ( board ) =>
 
             return gameRoundOver;
         }
-
 
 
         gameboardDisplay().gameboard_sections.forEach( ( section ) =>
@@ -370,7 +359,7 @@ const playWithGUI = ( board ) =>
 
     const runGame = () =>
     {
-        displayUserClick();
+        gameLoop();
     }
 
     return { runGame };
