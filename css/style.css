@@ -28,7 +28,6 @@ body {
     grid-template-rows: repeat(3, minmax(auto, 1fr));
     grid-template-columns: repeat(3, minmax(auto, 1fr));
     gap: 1rem;
-    /* background-color: black; */
 
     .section {
         all: unset;
@@ -43,7 +42,6 @@ body {
 
     .section:active {
         border: 1px solid red;
-
     }
 }
 

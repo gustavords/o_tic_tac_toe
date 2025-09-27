@@ -10,19 +10,11 @@ const theGameBoard = ( function ()
     return { board };
 } )()
 
-const displayGame = ( board ) => 
-{
-
-    const display = () => { return `${ board[ 0 ] } | ${ board[ 1 ] } | ${ board[ 2 ] } \n${ board[ 3 ] } | ${ board[ 4 ] } | ${ board[ 5 ] } \n${ board[ 6 ] } | ${ board[ 7 ] } | ${ board[ 8 ] }` };
-    return { display };
-}
-
-const playGame = ( board ) =>
+const playGameConsole = ( board ) =>
 {
     let turn = 1;
     let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
     let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
-    let { display } = displayGame( board );
     const scoreboard = ( () =>
     {
         const scoreboardObj = {};
@@ -34,6 +26,7 @@ const playGame = ( board ) =>
     const userMakesChoice = ( symbol ) =>
     {
         let userChoiceLocation = prompt( `${ symbol } write an index number from 1 - 9` );
+
         board.forEach( ( value, index ) =>
         {
             if ( index + 1 === +userChoiceLocation ) //matches existing index
@@ -41,10 +34,11 @@ const playGame = ( board ) =>
                 if ( value === `` )
                 {
                     board[ index ] = symbol;
+                    //userclick goes here
                 }
             }
         } );
-        console.log( display() );
+        console.log( displayConsole() );
         return board;
     }
 
@@ -112,6 +106,14 @@ const playGame = ( board ) =>
         console.log( scoreboard.scoreboardObj );
     }
 
+    const displayConsole = () =>
+    {
+        return `\n
+        ${ board[ 0 ] } | ${ board[ 1 ] } | ${ board[ 2 ] } \n
+        ${ board[ 3 ] } | ${ board[ 4 ] } | ${ board[ 5 ] } \n
+        ${ board[ 6 ] } | ${ board[ 7 ] } | ${ board[ 8 ] }`
+    };
+
     const runGameRound = () =>
     {
         const playerTurn = ( player ) =>
@@ -158,5 +160,175 @@ const playGame = ( board ) =>
     return { userMakesChoice, runGameRound, checkForWin };
 }
 
-// playGame( theGameBoard.board ).runGameRound();
+
+const playWithGUI = ( board ) =>
+{
+
+    let idTarget = ``;
+    let turn = 1;
+    let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
+    let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
+
+    const scoreboard = ( () =>
+    {
+        const scoreboardObj = {};
+        scoreboardObj[ player_1_symbol ] = 0;
+        scoreboardObj[ player_2_symbol ] = 0;
+        return { scoreboardObj }
+    } )()
+
+    const gameboardDisplay = () =>
+    {
+        const gameboard = document.querySelector( `#gameboard` );
+        const gameboard_sections = document.querySelectorAll( `.section` );
+
+
+        return { gameboard, gameboard_sections };
+    }
+
+
+    const userMakesChoice = ( symbol ) =>
+    {
+        let userChoiceLocation = idTarget;
+        console.log( `id: ${ idTarget }` );
+
+        board.forEach( ( value, index ) =>
+        {
+
+            if ( index + 1 === +userChoiceLocation ) //matches existing index
+            {
+                if ( value === `` )
+                {
+                    board[ index ] = symbol;
+                    //userclick goes here
+                }
+            }
+        } );
+        console.log( board );
+        return board;
+    }
+
+    const checkForWin = ( symbol ) =>
+    {
+        let win = false;
+
+        const checkHorizontally = () =>
+        {
+            if ( board[ 0 ] === symbol && board[ 1 ] === symbol && board[ 2 ] === symbol ||
+                board[ 3 ] === symbol && board[ 4 ] === symbol && board[ 5 ] === symbol ||
+                board[ 6 ] === symbol && board[ 7 ] === symbol && board[ 8 ] === symbol )
+            {
+                console.log( `horizontal win` );
+                win = true;
+            }
+        }
+
+        const checkVertically = () =>
+        {
+            if ( board[ 0 ] === symbol && board[ 3 ] === symbol && board[ 6 ] === symbol ||
+                board[ 1 ] === symbol && board[ 4 ] === symbol && board[ 7 ] === symbol ||
+                board[ 2 ] === symbol && board[ 5 ] === symbol && board[ 8 ] === symbol )
+            {
+                console.log( `vertical win` );
+                win = true;
+            }
+        }
+
+        const checkDiagonally = () =>
+        {
+            if ( board[ 0 ] === symbol && board[ 4 ] === symbol && board[ 8 ] === symbol ||
+                board[ 2 ] === symbol && board[ 4 ] === symbol && board[ 6 ] === symbol )
+            {
+                console.log( `diagonal win` );
+                win = true;
+            }
+        }
+
+        const checkForStalemate = () =>
+        {
+            let fullBoard = board.every( ( value ) =>
+            {
+                return value !== ``;
+            } );
+
+            if ( fullBoard )
+            {
+                console.log( `stalemate` );
+                return win;
+            }
+        }
+
+        checkForStalemate();
+        checkVertically();
+        checkHorizontally();
+        checkDiagonally();
+
+        return win;
+    }
+
+    const addPointToScoreboard = ( player ) =>
+    {
+        scoreboard.scoreboardObj[ player ]++;
+        console.log( scoreboard.scoreboardObj );
+    }
+
+    const playerTurn = ( player ) =>
+    {
+        let winner = false;
+        userMakesChoice( player );
+        if ( checkForWin( player ) )
+        {
+            addPointToScoreboard( player );
+            console.log( `player: "${ player }"  won` );
+            winner = true;
+        }
+        else if ( checkForWin( player ) === false && turn > 7 )
+        {
+            console.log( `stalemate` );
+        }
+        return winner;
+    }
+
+    const displayUserClick = () =>
+    {
+        gameboardDisplay().gameboard_sections.forEach( ( section ) =>
+        {
+            section.addEventListener( `click`, ( e ) =>
+            {
+                idTarget = e.target.id;
+                let player = ``;
+
+                turn % 2 ? player = player_1_symbol : player = player_2_symbol;
+
+                if ( playerTurn( player ) )
+                {
+                    e.target.textContent = `${ player }`;
+                    console.log( `playerwon` );
+                }
+                else
+                {
+                    e.target.textContent = `${ player }`;
+                    turn++;
+                    console.log( `turn: ${ turn }` );
+                }
+            } );
+
+
+            ///kill addvent listenr after win
+
+        } );
+    }
+
+    const runGame = () =>
+    {
+        displayUserClick();
+    }
+
+    return { runGame };
+}
+
+playWithGUI( theGameBoard.board ).runGame();
+
+
+
 
