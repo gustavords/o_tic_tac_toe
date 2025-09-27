@@ -15,7 +15,7 @@ body {
 
 #gameboard,
 #info,
-#round,
+#round_container,
 #scoreboard {
     border: 1px solid black;
     padding: 1rem;
@@ -54,7 +54,7 @@ body {
     justify-content: center;
     gap: 1rem;
 
-    #round {
+    #round_container {
         flex: 1;
         display: flex;
         flex-direction: column;
