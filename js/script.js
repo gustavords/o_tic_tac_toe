@@ -163,12 +163,12 @@ const playGameConsole = ( board ) =>
 
 const playWithGUI = ( board ) =>
 {
-
     let idTarget = ``;
     let turn = 1;
     let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
     let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
     let roundStart = false;
+    let stalemate = false;
 
     const scoreboard = ( () =>
     {
@@ -266,46 +266,66 @@ const playWithGUI = ( board ) =>
         console.log( scoreboard.scoreboardObj );
     }
 
-    const playerTurn = ( player ) =>
-    {
-        let turnOver = false;
-        userMakesChoice( player );
-        if ( checkForWin( player ) )
-        {
-            addPointToScoreboard( player );
-            console.log( `player: "${ player }"  won` );
-            turnOver = true;
-        }
-        else if ( checkForWin( player ) === false && turn > 7 )
-        {
-            console.log( `stalemate` );
-            turnOver = true;
-        }
-        return turnOver;
-    }
+
 
     const gameLoop = () =>
     {
         const cleanGameboard = () =>
         {
-            gameboardDisplay().gameboard_sections.forEach( ( section ) =>
+            const cleanGameboardDisplay = () =>
             {
-                section.textContent = ``;
-            } );
-
-            for ( const index in board )
-            {
-                board[ index ] = ``;
+                gameboardDisplay().gameboard_sections.forEach( ( section ) =>
+                {
+                    section.textContent = ``;
+                } );
             }
 
-            for ( const key in scoreboard.scoreboardObj )
+            const cleanBoardArr = () =>
             {
-                scoreboard.scoreboardObj[ key ] = ``;
+                for ( const index in board )
+                {
+                    board[ index ] = ``;
+                }
+            }
+
+            const cleanScoreBoardObj = () =>
+            {
+                for ( const key in scoreboard.scoreboardObj )
+                {
+                    scoreboard.scoreboardObj[ key ] = ``;
+                }
+            }
+
+            const cleanAllOfGameboard = () =>
+            {
+                cleanGameboardDisplay();
+                cleanBoardArr();
+                cleanScoreBoardObj();
             }
 
             console.log( board );
             console.log( scoreboard.scoreboardObj );
 
+            return { cleanGameboardDisplay, cleanBoardArr, cleanScoreBoardObj, cleanAllOfGameboard }
+
+        }
+        const playerTurn = ( player ) =>
+        {
+            let turnOver = false;
+            userMakesChoice( player );
+            if ( checkForWin( player ) && turn <= 9 )
+            {
+                addPointToScoreboard( player );
+                console.log( `player: "${ player }"  won` );
+                turnOver = true;
+            }
+            else if ( checkForWin( player ) === false && turn >= 9 )
+            {
+                console.log( `stalemate` );
+                stalemate = true;
+                turnOver = true;
+            }
+            return turnOver;
         }
 
         const gameRound = ( event ) =>
@@ -315,13 +335,26 @@ const playWithGUI = ( board ) =>
             let player = ``;
 
             turn % 2 ? player = player_1_symbol : player = player_2_symbol;
+            turn % 2 ?
+                console.log( `player-turn: ${ player_1_symbol }` )
+                : console.log( `player-turn: ${ player_2_symbol }` );
 
-            if ( playerTurn( player ) )
+            //if turn is over, which IS true in stalemate
+            if ( playerTurn( player ) && stalemate === false )
             {
                 event.target.textContent = `${ player }`;
                 console.log( `playerwon` );
                 gameRoundOver = true;
                 turn = 1;
+                cleanGameboard().cleanBoardArr();
+            }
+            else if ( playerTurn( player ) && stalemate === true )
+            {
+                event.target.textContent = `${ player }`;
+                console.log( `ITS A STALEMATE, BOTH ARE LOSERS` );
+                gameRoundOver = true;
+                turn = 1;
+                cleanGameboard().cleanBoardArr();
             }
             else
             {
@@ -333,7 +366,7 @@ const playWithGUI = ( board ) =>
             return gameRoundOver;
         }
 
-
+        //do not forget this is a loop
         gameboardDisplay().gameboard_sections.forEach( ( section ) =>
         {
             section.addEventListener( `click`, ( e ) =>
@@ -341,20 +374,25 @@ const playWithGUI = ( board ) =>
                 if ( roundStart )
                 {
                     alert( `next round` );
-                    cleanGameboard();
+                    cleanGameboard().cleanGameboardDisplay();
+                    cleanGameboard().cleanBoardArr();
                     roundStart = false;
                 }
-                else if ( gameRound( e ) )
+
+                else if ( gameRound( e ) ) //gameRound cannot happen more than once
                 {
-                    alert( `declare winner` );
+                    if ( stalemate === true )
+                    {
+                        alert( `stalemate` );
+                        stalemate = false
+                    }
+                    else { alert( `declare winner` ); }
                     roundStart = true;
                 }
+
             } );
             ///kill event listener after win
         } );
-
-
-
     }
 
     const runGame = () =>
