@@ -157,7 +157,7 @@ const playGameConsole = ( board ) =>
         }
     }
 
-    return { userMakesChoice, runGameRound, checkForWin };
+    return {runGameRound};
 }
 
 
@@ -266,8 +266,6 @@ const playWithGUI = ( board ) =>
         console.log( scoreboard.scoreboardObj );
     }
 
-
-
     const gameLoop = () =>
     {
         const cleanGameboard = () =>
@@ -309,6 +307,7 @@ const playWithGUI = ( board ) =>
             return { cleanGameboardDisplay, cleanBoardArr, cleanScoreBoardObj, cleanAllOfGameboard }
 
         }
+
         const playerTurn = ( player ) =>
         {
             let turnOver = false;
@@ -395,15 +394,10 @@ const playWithGUI = ( board ) =>
         } );
     }
 
-    const runGame = () =>
-    {
-        gameLoop();
-    }
-
-    return { runGame };
+    return { gameLoop };
 }
 
-playWithGUI( theGameBoard.board ).runGame();
+playWithGUI( theGameBoard.board ).gameLoop();
 
 
 
