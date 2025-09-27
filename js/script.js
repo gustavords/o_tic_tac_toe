@@ -168,6 +168,7 @@ const playWithGUI = ( board ) =>
     let turn = 1;
     let player_1_symbol = prompt( `Player1: Choose "X" or "O"....` );
     let player_2_symbol = prompt( `Player2: Choose "X" or "O"....` );
+    let roundStart = false;
 
     const scoreboard = ( () =>
     {
@@ -186,21 +187,16 @@ const playWithGUI = ( board ) =>
         return { gameboard, gameboard_sections };
     }
 
-
     const userMakesChoice = ( symbol ) =>
     {
         let userChoiceLocation = idTarget;
-        console.log( `id: ${ idTarget }` );
-
         board.forEach( ( value, index ) =>
         {
-
             if ( index + 1 === +userChoiceLocation ) //matches existing index
             {
                 if ( value === `` )
                 {
                     board[ index ] = symbol;
-                    //userclick goes here
                 }
             }
         } );
@@ -291,32 +287,85 @@ const playWithGUI = ( board ) =>
 
     const displayUserClick = () =>
     {
+        const cleanGameboard = () =>
+        {
+            gameboardDisplay().gameboard_sections.forEach( ( section ) =>
+            {
+                section.textContent = ``;
+            } );
+
+            // board.forEach( ( value, index ) =>
+            // {
+            //     board[ index ] = ``;
+            //     value = ``;
+            // } );
+
+            for ( const index in board )
+            {
+                board[ index ] = ``;
+            }
+
+            for ( const key in scoreboard.scoreboardObj )
+            {
+                scoreboard.scoreboardObj[ key ] = ``;
+            }
+
+
+            // scoreboard.scoreboardObj[ 0 ] = 0;
+            // scoreboard.scoreboardObj[ 1 ] = 0;
+
+            console.log( board );
+            console.log( scoreboard.scoreboardObj );
+
+        }
+
+        const gameRound = ( event ) =>
+        {
+            let gameRoundOver = false;
+            idTarget = event.target.id;
+            let player = ``;
+
+            turn % 2 ? player = player_1_symbol : player = player_2_symbol;
+
+            if ( playerTurn( player ) )
+            {
+                event.target.textContent = `${ player }`;
+                console.log( `playerwon` );
+                gameRoundOver = true;
+            }
+            else
+            {
+                event.target.textContent = `${ player }`;
+                turn++;
+                console.log( `turn: ${ turn }` );
+            }
+
+            return gameRoundOver;
+        }
+
+
+
         gameboardDisplay().gameboard_sections.forEach( ( section ) =>
         {
             section.addEventListener( `click`, ( e ) =>
             {
-                idTarget = e.target.id;
-                let player = ``;
-
-                turn % 2 ? player = player_1_symbol : player = player_2_symbol;
-
-                if ( playerTurn( player ) )
+                if ( roundStart )
                 {
-                    e.target.textContent = `${ player }`;
-                    console.log( `playerwon` );
+                    alert( `next round` );
+                    cleanGameboard();
+                    roundStart = false;
                 }
-                else
+                else if ( gameRound( e ) )
                 {
-                    e.target.textContent = `${ player }`;
-                    turn++;
-                    console.log( `turn: ${ turn }` );
+                    alert( `declare winner` );
+                    roundStart = true;
                 }
             } );
-
-
-            ///kill addvent listenr after win
-
+            ///kill event listener after win
         } );
+
+
+
     }
 
     const runGame = () =>
